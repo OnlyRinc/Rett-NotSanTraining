@@ -17,6 +17,7 @@ Besitzer: Felix (RS, Bundeswehrfeuerwehr, Schleswig-Holstein). Sprache der App u
 - `src/store.js` – **einzige Datenschnittstelle** (`window.Store`). Heute: statische JSON + lokale Entwürfe.
   Ein späteres Backend (z. B. Supabase) muss nur diese Schnittstelle erfüllen: `collection(n).onSnapshot`, `doc(id).set/delete`, `canEdit`, `pending`, `exportChanges`, `discardChanges`.
 - `src/app.js` – gesamte App-Logik (klassisches Script, globale Funktionen; Tests rufen sie direkt auf)
+- `src/rea.js` – Reanimation-Training (eigener Modus: Takt, 2-Minuten-Zyklen, Analyse, Defi, Medikamente, Post-ROSC). Szenarien und Quellen stehen oben in der Datei.
 - `content/faelle/*.json`, `content/wissen/*.json` – **Inhalte, Quelle der Wahrheit**. Dateiname = ID.
 - `public/` – Manifest, Icons, Service Worker (`__VERSION__` wird beim Build ersetzt)
 - `docs/` – Konzept und ausgewertete Quellen (SH-Handlungsempfehlungen, SAA/BPR)
@@ -48,4 +49,4 @@ Fortschritt (XP, Münzen, Wache, Rolle, Regelwerk) liegt im `localStorage` (`wac
 ## Nächste Ausbaustufen (Ideen)
 - Backend für Login, Fortschritt über Geräte und Bearbeiten im Browser (Supabase; nur `src/store.js` + Auth-UI)
 - Niedersachsen (NUN) als drittes Regelwerk
-- Reanimation als eigene Mechanik, Spaced Repetition, Bilder in Wissenseinträgen
+- Spaced Repetition, Bilder in Wissenseinträgen, weitere Rea-Szenarien (Kinder/PLS, Trauma)

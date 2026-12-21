@@ -1124,6 +1124,20 @@ function startECG(){
 }
 function stopECG(){if(raf)cancelAnimationFrame(raf);raf=null;}
 
+/* Schicht verbuchen: Serie, Zufallsfund, XP/Münzen, Freeze beim Level-Aufstieg (auch für das Rea-Training) */
+function applyShift(xp,coins){
+  const before=levelInfo(S.xp).lvl;const now=Date.now();let streakMsg='';
+  if(!S.last){S.streak=1;}
+  else{const h=(now-S.last)/36e5;
+    if(h<20){}else if(h<=48){S.streak++;}
+    else if(S.freezes>0&&h<=96){S.freezes--;S.streak++;streakMsg='Ein Schicht-Freeze hat deine Serie gerettet.';}
+    else{S.streak=1;streakMsg='Neue Serie gestartet.';}}
+  S.last=now;
+  let loot=null;if(Math.random()<.3){loot=LOOT[Math.floor(Math.random()*LOOT.length)];if(loot.c)coins+=loot.c;if(loot.f)S.freezes=Math.min(maxFz(),S.freezes+loot.f);}
+  S.xp+=xp;S.coins+=coins;
+  const after=levelInfo(S.xp).lvl;if(after>before)S.freezes=Math.min(maxFz(),S.freezes+1);
+  return {xp,coins,streakMsg,loot,before,after};
+}
 /* ---------- Abschluss ---------- */
 function finish(){
   stopECG();
@@ -1137,17 +1151,10 @@ function finish(){
   const before=levelInfo(S.xp).lvl;
   let xp=M.xp+stars*10+(has('ktw')?5:0)+(has('nef')?10:0)+(has('rtw2')?5:0);if(has('schulung'))xp=Math.round(xp*1.1);
   let coins=M.coins+stars*10+(has('funk')?5:0)+(has('desinfektion')?3:0)+(has('fitness')?5:0);
-  const now=Date.now();let streakMsg='';
-  if(!S.last){S.streak=1;}
-  else{const h=(now-S.last)/36e5;
-    if(h<20){}else if(h<=48){S.streak++;}
-    else if(S.freezes>0&&h<=96){S.freezes--;S.streak++;streakMsg='Ein Schicht-Freeze hat deine Serie gerettet.';}
-    else{S.streak=1;streakMsg='Neue Serie gestartet.';}}
-  S.last=now;
-  let loot=null;if(Math.random()<.3){loot=LOOT[Math.floor(Math.random()*LOOT.length)];if(loot.c)coins+=loot.c;if(loot.f)S.freezes=Math.min(maxFz(),S.freezes+loot.f);}
-  S.xp+=xp;S.coins+=coins;S.plays[cs.id]=(S.plays[cs.id]||0)+1;
+  const G=applyShift(xp,coins);coins=G.coins;const {streakMsg,loot}=G;
+  S.plays[cs.id]=(S.plays[cs.id]||0)+1;
   const newCard=!S.cards.includes(cs.id);if(newCard)S.cards.push(cs.id);
-  const after=levelInfo(S.xp).lvl;if(after>before)S.freezes=Math.min(maxFz(),S.freezes+1);
+  const after=levelInfo(S.xp).lvl;
   const unlocked=playable().filter(c=>c.minLevel>before&&c.minLevel<=after);
   save();
   const affordable=ITEMS.filter(i=>!has(i.id)&&S.coins>=i.cost);
