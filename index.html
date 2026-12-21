@@ -51,8 +51,10 @@
   </section>
 
   <section style="display:flex;flex-direction:column;gap:10px">
-    <div class="sectionhead"><h2>Steckbriefe</h2><span class="label" id="cardcount">0 / 3</span></div>
+    <div class="sectionhead"><h2>Steckbriefe</h2><span class="label" id="cardcount"></span></div>
+    <label class="search" id="cardsearch" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="cards-q" type="search" placeholder="Steckbrief suchen: Asthma, Sepsis …" aria-label="Steckbriefe durchsuchen"></label>
     <div class="cards" id="cards"></div>
+    <button type="button" class="morebtn" id="cardmore" aria-controls="cards" hidden></button>
   </section>
 
   <p class="foot"><span id="foot-home"></span> · <button id="editmode">Bearbeitungsmodus an</button> · <button id="reset">Fortschritt zurücksetzen</button></p>
@@ -64,6 +66,7 @@
   <div class="vactions" id="faelle-actions" hidden><button type="button" class="btn acc" id="btn-neu">Neuer Fall</button><button type="button" class="btn ghost" id="btn-import">JSON importieren</button></div>
   <div class="rolebar"><span class="label">Ansicht</span><div class="roleseg" role="group" aria-label="Rolle" data-rolebar><button type="button" data-rolle="rs" aria-pressed="true">RS<small>Rettungssanitäter</small></button><button type="button" data-rolle="ns" aria-pressed="false">NotSan<small>Notfallsanitäter</small></button></div></div>
   <div class="rolebar"><span class="label">Regelwerk</span><div class="roleseg" role="group" aria-label="Regelwerk" data-regionbar><button type="button" data-region="sh" aria-pressed="true">SH<small>Schleswig-Holstein</small></button><button type="button" data-region="saa" aria-pressed="false">SAA/BPR<small>BW · BB · MV · NRW · SN · ST</small></button></div></div>
+  <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="faelle-q" type="search" placeholder="Fall suchen: Atemnot, Kind, Trauma …" aria-label="Fälle durchsuchen"></label>
   <div class="filters" id="faelle-filter" role="group" aria-label="Filter"><button type="button" class="chipbtn" data-f="alle" aria-pressed="true">Alle</button><button type="button" class="chipbtn" data-f="aktiv" aria-pressed="false">Aktiv</button><button type="button" class="chipbtn" data-f="entwurf" aria-pressed="false">Entwürfe</button></div>
   <div id="faelle-pending" hidden></div>
   <div class="flist" id="faelle-list"></div>

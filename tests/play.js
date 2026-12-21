@@ -87,6 +87,18 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
       f.goFl = 0; goStairs(f); for (let i = 0; i < 2000 && (f.goFl != null || f.cl || f.path.length); i++) tickCrew(1 / 60);
       ok = ok && f.fl === 0 && !f.cl; crew.splice(crew.indexOf(f), 1); S.floors = keep;
       out.push({ check: 'Wache-Laufwege und Treppe', ok }); }
+    // Steckbriefe (3 sichtbar, Rest ausklappbar) und Suche in Steckbriefen, Fällen, Wissen
+    { const n = () => document.querySelectorAll('#cards .ccard').length, total = playable().length;
+      CQ = ''; CARDS_OPEN = false; renderCards(); const top = n();
+      document.querySelector('#cardmore').click(); const open = n();
+      document.querySelector('#cardmore').click(); const closed = n();
+      const q = document.querySelector('#cards-q'); q.value = 'lungenodem'; q.dispatchEvent(new Event('input')); const found = n();
+      q.value = ''; q.dispatchEvent(new Event('input'));
+      const fq = document.querySelector('#faelle-q'); fq.value = 'atemnot'; fq.dispatchEvent(new Event('input'));
+      const fN = document.querySelectorAll('#faelle-list .frow').length; fq.value = ''; fq.dispatchEvent(new Event('input'));
+      const wq = document.querySelector('#wissen-q'); wq.value = 'GCS'; wq.dispatchEvent(new Event('input'));
+      const wN = document.querySelectorAll('#wissen-body .wcard').length; wq.value = ''; wq.dispatchEvent(new Event('input'));
+      out.push({ check: 'Steckbriefe und Suche', ok: top === 3 && open === total && closed === 3 && found === 1 && fN > 1 && fN < CASES.length && wN > 0 }); }
     // Bearbeitungsmodus: lokale Änderung, Zähler, Verwerfen
     Store.setEditing(true); CAN_EDIT = true;
     await Store.collection('wissen').doc('test-eintrag').set({ kategorie: 'Sonstiges', titel: 'Testeintrag' });

@@ -56,11 +56,29 @@ function renderHUD(){
   $('#streak').textContent=S.streak;
   $('#freezes').textContent=S.freezes;
 }
+/* Suche: Groß-/Kleinschreibung und Umlaute egal („odem“ findet „Ödem“) */
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+const hit=(q,...parts)=>{const n=norm(parts.join(' '));return norm(q).split(/\s+/).filter(Boolean).every(w=>n.includes(w));};
+const CARDS_TOP=3;let CQ='',CARDS_OPEN=false;
+/* Die 3 sichtbaren Steckbriefe: zuletzt gesammelte zuerst, aufgefüllt mit den nächsten freischaltbaren */
+function cardOrder(list,L){
+  const got=S.cards.slice().reverse().map(id=>list.find(c=>c.id===id)).filter(Boolean);
+  const open=list.filter(c=>!S.cards.includes(c.id)).sort((a,b)=>(a.minLevel>L)-(b.minLevel>L)||a.minLevel-b.minLevel||a.title.localeCompare(b.title,'de'));
+  return [...got,...open];
+}
 function renderCards(){
   const L=levelInfo(S.xp).lvl;const c=$('#cards');c.innerHTML='';
-  const list=playable();
-  if(!list.length){c.innerHTML=`<p class="empty" style="grid-column:1/-1">${dbState==='loading'?'Steckbriefe werden geladen …':'Steckbriefe erscheinen, sobald Fälle in der Bibliothek sind.'}</p>`;$('#cardcount').textContent='';return;}
-  list.forEach(cs=>{
+  const list=playable();const more=$('#cardmore'),srch=$('#cardsearch');
+  if(!list.length){c.innerHTML=`<p class="empty" style="grid-column:1/-1">${dbState==='loading'?'Steckbriefe werden geladen …':'Steckbriefe erscheinen, sobald Fälle in der Bibliothek sind.'}</p>`;$('#cardcount').textContent='';more.hidden=true;srch.hidden=true;return;}
+  srch.hidden=list.length<=CARDS_TOP;
+  const q=CQ.trim();
+  let show=cardOrder(list,L);
+  if(q)show=show.filter(cs=>hit(q,cs.title,cs.stw,S.cards.includes(cs.id)?cs.card.key:''));
+  const all=show.length;
+  if(!q&&!CARDS_OPEN)show=show.slice(0,CARDS_TOP);
+  c.classList.toggle('top',!q&&!CARDS_OPEN);
+  if(!show.length)c.innerHTML='<p class="empty" style="grid-column:1/-1">Kein Steckbrief passt. Probier einen anderen Begriff.</p>';
+  show.forEach(cs=>{
     const got=S.cards.includes(cs.id);const b=document.createElement('button');
     b.className='ccard'+(got?'':' locked');
     b.innerHTML=got?`<span class="label" style="color:var(--accent)">${esc(cs.card.key||cs.stw)}</span><h3>${esc(cs.title)}</h3><span class="tag">${S.plays[cs.id]||0}× gefahren</span>`
@@ -68,8 +86,13 @@ function renderCards(){
     b.onclick=()=>{if(got)openCard(cs,false);else toast(L<cs.minLevel?`Freischalten ab Level ${cs.minLevel}`:'Fahre diesen Einsatz, um den Steckbrief zu bekommen.');};
     c.appendChild(b);
   });
-  $('#cardcount').textContent=`${list.filter(x=>S.cards.includes(x.id)).length} / ${list.length}`;
+  more.hidden=!!q||all<=CARDS_TOP;
+  more.setAttribute('aria-expanded',CARDS_OPEN?'true':'false');
+  more.innerHTML=CARDS_OPEN?'Weniger zeigen <span aria-hidden="true">▴</span>':`Alle ${all} Steckbriefe zeigen <span aria-hidden="true">▾</span>`;
+  $('#cardcount').textContent=`${list.filter(x=>S.cards.includes(x.id)).length} / ${list.length} gesammelt`;
 }
+$('#cardmore').onclick=()=>{CARDS_OPEN=!CARDS_OPEN;renderCards();if(!CARDS_OPEN)$('#cards').scrollIntoView({block:'nearest'});};
+$('#cards-q').addEventListener('input',e=>{CQ=e.target.value;renderCards();});
 function renderAll(){renderHUD();renderWache();renderCards();
   const nP=playable().length;$('#go').classList.toggle('off',!nP);
   $('#gosub').textContent=dbState==='loading'?'Fälle werden geladen …':dbState==='offline'?'Fallbibliothek nicht erreichbar':nP?`${nP} ${nP===1?'Fall':'Fälle'} in der Bibliothek · xABCDE`:'Noch keine aktiven Fälle – lege einen im Tab Fälle an';
@@ -1434,17 +1457,20 @@ function openLoesung(cs){
 }
 
 /* ---------- Fallbibliothek ---------- */
-let FFILTER='alle';
+let FFILTER='alle',FQ='';
 function renderFaelle(){
   const el=$('#faelle-list');if(!el)return;
   $('#faelle-actions').hidden=!CAN_EDIT;renderPending('#faelle-pending');
   const n=CASES.length,act=CASES.filter(c=>c.status==='aktiv').length;
   $('#faelle-count').textContent=dbState==='ready'?`${n} ${n===1?'Fall':'Fälle'} · ${act} aktiv`:'';
+  $('#faelle-filter').hidden=!CAN_EDIT;if(!CAN_EDIT)FFILTER='alle';
   document.querySelectorAll('#faelle-filter .chipbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===FFILTER?'true':'false'));
   if(dbState==='loading'){el.innerHTML='<p class="empty">Fallbibliothek wird geladen …</p>';return;}
   if(dbState==='offline'){el.innerHTML='<div class="emptybox"><h3>Fallbibliothek nicht erreichbar</h3><p>Die Fälle konnten nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</p></div>';return;}
   let list=CASES.slice().sort((a,b)=>a.minLevel-b.minLevel||a.title.localeCompare(b.title,'de'));
   if(FFILTER!=='alle')list=list.filter(c=>c.status===FFILTER);
+  const q=FQ.trim();if(q)list=list.filter(c=>hit(q,c.title,c.stw,c.pat));
+  if(q&&!list.length){el.innerHTML='<div class="emptybox"><h3>Nichts gefunden</h3><p>Probier einen anderen Begriff.</p></div>';return;}
   if(!list.length){el.innerHTML=`<div class="emptybox"><h3>Noch keine Fälle${FFILTER!=='alle'?' in diesem Filter':''}</h3><p>${CAN_EDIT?'Lege mit „Neuer Fall“ deinen ersten Fall an oder importiere mehrere auf einmal als JSON.':'Sobald Fälle angelegt sind, erscheinen sie hier.'}</p></div>`;return;}
   el.innerHTML=list.map(c=>`<article class="frow" data-id="${esc(c.id)}">
     <div class="frow-top"><span class="pill ${c.status}">${c.status==='entwurf'?'Entwurf':'Aktiv'}</span><span class="label">${esc(c.stw)}</span>${c.region==='sh'?(c.ohneAlg?'<span class="badge b-reg">SH: SAA-Basis</span>':'<span class="badge b-sh">SH</span>'):c.regional?'<span class="badge b-reg">Regional</span>':''}</div>
@@ -1461,6 +1487,7 @@ $('#faelle-list').addEventListener('click',e=>{
   if(b.dataset.a==='edit')openEditor(id,cs.raw);
 });
 document.querySelectorAll('#faelle-filter .chipbtn').forEach(b=>b.onclick=()=>{FFILTER=b.dataset.f;renderFaelle();});
+$('#faelle-q').addEventListener('input',e=>{FQ=e.target.value;renderFaelle();});
 $('#btn-neu').onclick=()=>openEditor(null,null);
 $('#btn-import').onclick=()=>openImport();
 
@@ -1690,9 +1717,9 @@ function renderWissen(){
   $('#wissen-actions').hidden=!CAN_EDIT;renderPending('#wissen-pending');
   const cats=['Alle',...WCATS.filter(c=>c==='Anatomie'||c==='Physiologie'||c==='Normwerte'||WV.some(w=>w.kategorie===c))];
   $('#wissen-cats').innerHTML=cats.map(c=>`<button type="button" class="chipbtn" data-c="${esc(c)}" aria-pressed="${c===WCAT}">${esc(c)}</button>`).join('');
-  const q=WQ.trim().toLowerCase();
-  const mods=MODULES.filter(m=>(WCAT==='Alle'||m.cat===WCAT)&&(!q||(m.title+' '+m.sub+' '+m.kw).toLowerCase().includes(q)));
-  let ents=WV.filter(w=>(WCAT==='Alle'||w.kategorie===WCAT)&&(!q||[w.titel,w.kern,w.merke,...arr(w.punkte),...arr(w.tags)].join(' ').toLowerCase().includes(q)));
+  const q=WQ.trim();
+  const mods=MODULES.filter(m=>(WCAT==='Alle'||m.cat===WCAT)&&(!q||hit(q,m.title,m.sub,m.kw)));
+  let ents=WV.filter(w=>(WCAT==='Alle'||w.kategorie===WCAT)&&(!q||hit(q,w.titel,w.kern,w.merke,...arr(w.punkte),...arr(w.tags))));
   ents.sort((a,b)=>String(a.kategorie).localeCompare(String(b.kategorie),'de')||String(a.titel).localeCompare(String(b.titel),'de'));
   let h='';
   if(mods.length)h+=`<div class="sectionhead"><h2>Interaktiv</h2><span class="label">antippen zum Erkunden</span></div><div class="mods">${mods.map(m=>`<button type="button" class="mod" data-m="${m.id}"><span class="modart" aria-hidden="true">${MODART[m.id]}</span><span class="modtxt"><span class="label">${esc(m.cat)}</span><strong>${esc(m.title)}</strong><span>${esc(m.sub)}</span></span></button>`).join('')}</div>`;
