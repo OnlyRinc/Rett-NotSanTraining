@@ -40,6 +40,7 @@
     <div class="ring"><svg class="i"><use href="#i-siren"/></svg></div>
     <div><strong>NÄCHSTER EINSATZ</strong><span id="gosub">ca. 3 Min · xABCDE</span></div>
   </button>
+  <button class="cta2" id="go-rea"><span class="ring">♥</span><span><strong>REA-TRAINING</strong><small>Drücken im Takt · Defi · Adrenalin · ROSC</small></span></button>
   <div class="streaknote"><svg class="i" style="width:16px;height:16px"><use href="#i-shield"/></svg><span id="streaknote">Serie hält 48 h, passend zum 24/24-Dienst. Freezes retten verpasste Schichten.</span></div>
 
   <section style="display:flex;flex-direction:column;gap:10px">
@@ -124,6 +125,15 @@
   <div class="qcard" id="qcard"></div>
 </div></div>
 
+<div class="overlay" id="rea" hidden><div class="inner">
+  <div class="mtop"><div><span class="label">Reanimation</span><h1 id="rea-stw">RD 3</h1></div><button class="x" id="rea-x" aria-label="Reanimation abbrechen"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="monitor">
+    <div class="monhead"><span id="rea-rhy">Monitor</span><span id="rea-clock">00:00</span></div>
+    <canvas id="rea-ecg"></canvas>
+  </div>
+  <div class="patient"><svg class="i"><use href="#i-user"/></svg><div><span id="rea-pat"></span></div></div>
+  <div id="rea-main"></div>
+</div></div>
 <div class="crit" id="crit" hidden></div>
 <div class="overlay" id="debrief" hidden><div class="inner" id="debriefinner"></div></div>
 <div class="overlay" id="cardview" hidden><div class="inner" id="cardinner"></div></div>
@@ -165,6 +175,7 @@
 
 <script src="src/store.js"></script>
 <script src="src/app.js"></script>
+<script src="src/rea.js"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload();}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));}
 </script>

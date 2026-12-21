@@ -99,6 +99,38 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
       const wq = document.querySelector('#wissen-q'); wq.value = 'GCS'; wq.dispatchEvent(new Event('input'));
       const wN = document.querySelectorAll('#wissen-body .wcard').length; wq.value = ''; wq.dispatchEvent(new Event('input'));
       out.push({ check: 'Steckbriefe und Suche', ok: top === 3 && open === total && closed === 3 && found === 1 && fN > 1 && fN < CASES.length && wN > 0 }); }
+    // Reanimation: beide Szenarien in beiden Regelwerken und Rollen fehlerfrei bis ROSC und Auswertung
+    { let ok = true; const fails = [];
+      for (const reg of ['sh', 'saa']) { if (REGION !== reg) setRegion(reg);
+        for (const role of ['rs', 'ns']) { if (ROLE !== role) setRole(role);
+          for (const sc of REA_SC) {
+            reaStart(sc.id);
+            for (let i = 0; i < REA_CHECK.length; i++) document.querySelector('#rea-main [data-rc="0"]').click();
+            reaAction('pads'); reaAction('na');
+            if (role === 'ns') reaAction('iv');
+            if (sc.id === 'rea-bolus') reaAction('fk');
+            reaCause(sc.id === 'rea-bolus' ? 'hypox' : 'thromb');
+            const drugs = () => { if (role !== 'ns') return; const last = R.adr[R.adr.length - 1];
+              if ((R.rhythm !== 'vf' || R.shocks >= 3) && (last == null || reaMin() - last >= 3)) reaAdr(true);
+              const amioOk = REGION === 'saa' || (R.naCyc != null && R.cyc >= R.naCyc);
+              if (R.rhythm === 'vf' && amioOk && R.amio.length < 2 && R.shocks >= (R.amio.length ? 5 : 3)) reaAmio(true); };
+            for (let guard = 0; guard < 12 && R.step !== 'post'; guard++) {
+              drugs(); for (let k = 0; k < 30; k++) reaPress(); if (R.need2) { reaPress(); reaPress(); }
+              reaEndCycle();
+              const rh = R.rhythm;
+              if (rh === 'vf') { reaAnalyse('shock'); reaAfterShock('cpr'); }
+              else if (rh === 'asys') reaAnalyse('noshock');
+              else reaAnalyse('pulse');
+            }
+            while (R.step === 'post') reaPost(REA_POST[R.post].o.findIndex(o => o[1]));
+            const fine = R.ended && R.rosc && R.err.length === 0 && !document.querySelector('#debrief').hidden && !!(S.rea && S.rea[sc.id]);
+            if (!fine) { ok = false; fails.push(reg + '/' + role + '/' + sc.id + ': ' + R.err.map(e => e.t).join(' | ')); }
+            document.querySelector('#debrief').hidden = true;
+          } } }
+      // Fehler werden erkannt: Schock bei Asystolie ist ein grober Fehler
+      reaStart('rea-bolus'); R.step = 'cpr'; R.pads = true; R.na = true; reaEndCycle(); reaAnalyse('shock');
+      const caught = R.gross === 1; reaAbort();
+      out.push({ check: 'Reanimation', ok: ok && caught, bad: fails }); }
     // Bearbeitungsmodus: lokale Änderung, Zähler, Verwerfen
     Store.setEditing(true); CAN_EDIT = true;
     await Store.collection('wissen').doc('test-eintrag').set({ kategorie: 'Sonstiges', titel: 'Testeintrag' });

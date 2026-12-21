@@ -80,3 +80,11 @@ Symbole: gelb = NotSan-Maßnahme, rot = Notarzt-Maßnahme.
 - Urapidil: 5–10 mg, alle 3 Min bis 50 mg (SAA 5 mg bis 25 mg); Ziele: ACS <180, Lungenödem <140, Aortendissektion <120, Schlaganfall 180/100; max Senkung 25 % (SAA 20 %).
 - Fehlt in SH: Fentanyl, Nalbuphin, Ibuprofen, Lidocain, Sauerstoff-SAA, VEL als Medikament (Infusion aber in Algorithmen), Esketamin Kinder <30 kg (Tabelle).
 - Fehlt als SH-Algorithmus: Aortensyndrom, arterieller Verschluss (nur Heparin-Indikation), Dehydratation, Hyperglykämie, Hypothermie, Stromunfall, Synkope, Tracheostoma (nur Heimbeatmung), Schlaganfall-NotSan-RR (über A8).
+
+## Reanimation (für src/rea.js)
+- S. 6: „Im Falle einer Reanimation wird diese gemäß der jeweils aktuellen ERC-Leitlinien ausgeführt.“ SH hat keinen eigenen ALS-Algorithmus.
+- Alg. 30 (45): Thoraxkompressionsgeräte, keine Transporte unter Rea zur Verlagerung der Abbruchentscheidung; ALS universell.
+- Alg. 31 (46): Postreanimation: STOP CPR, ABCDE; SpO2 > 94 %, Vt 6–8 ml/kg, etCO2 40 mmHg; RRsys > 100, 12-Kanal umgehend; GCS, Pupillen, BZ; Temperaturmanagement nach ERC.
+- Adrenalin (69): Asystolie/PEA 1 mg sobald i.v./i.o.; Kammerflimmern 1 mg nach dem 3. Schock; Wiederholung alle 3–5 min.
+- Amiodaron steht in SH nicht als NotSan-Medikament der Reanimation (nur instabile Tachykardie, S. 71) → im Rea-Training „über NA“.
+- ERC/GRC Leitlinien 2025 kompakt (Stand 22.10.2025): 100–120/min, 5–6 cm, 30:2 (S. 55–56); 2 erfolglose Beatmungen → an Verlegung denken (S. 56); Analyse ca. alle 2 min, Schockpause < 5 s, sofort weiterdrücken, ROSC-Zeichen (S. 66–67); nach Atemwegssicherung 10/min durchgehend (S. 72); Adrenalin/Amiodaron/Lidocain (S. 73); Kapnografie (S. 75).
